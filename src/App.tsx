@@ -1,6 +1,16 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import type {
+  Agent,
+  AgentStatus,
+  Platform,
+  LineType,
+  PlatformMeta,
+  StatusMeta,
+  ArchSection,
+  SpawnTemplate,
+} from "./types";
 
-const AGENTS = [
+const AGENTS: Agent[] = [
   {
     id: 1, name: "api-refactor", platform: "copilot", status: "waiting",
     task: "Refactor authentication middleware to use JWT refresh tokens",
@@ -79,7 +89,7 @@ const AGENTS = [
   },
 ];
 
-const PLATFORM_META = {
+const PLATFORM_META: Record<Platform, PlatformMeta> = {
   copilot:  { label: "Copilot CLI", color: "#3fb950", icon: "⬡" },
   claude:   { label: "Claude Code", color: "#d4a97a", icon: "◈" },
   cursor:   { label: "Cursor",      color: "#5b8dee", icon: "⊹" },
@@ -87,26 +97,26 @@ const PLATFORM_META = {
   windsurf: { label: "Windsurf",    color: "#22d3ee", icon: "⌁" },
 };
 
-const STATUS_META = {
+const STATUS_META: Record<AgentStatus, StatusMeta> = {
   running: { label: "RUNNING",   border: "#3fb950", dot: "#4ade80", text: "#4ade80" },
   waiting: { label: "NEEDS YOU", border: "#f59e0b", dot: "#fbbf24", text: "#fbbf24" },
   error:   { label: "ERROR",     border: "#ef4444", dot: "#f87171", text: "#f87171" },
   done:    { label: "DONE",      border: "#2d3748", dot: "#4a5568", text: "#4a5568" },
 };
 
-const LINE_COLORS = {
+const LINE_COLORS: Record<LineType, string> = {
   cmd: "#4a5568", out: "#94a3b8", run: "#60a5fa",
   wait: "#fcd34d", err: "#f87171", done: "#4ade80",
 };
 
-const STATUS_PRIORITY = { error: 0, waiting: 1, running: 2, done: 3 };
+const STATUS_PRIORITY: Record<AgentStatus, number> = { error: 0, waiting: 1, running: 2, done: 3 };
 
-function fmt(s) {
+function fmt(s: number): string {
   const m = Math.floor(s / 60);
   return m === 0 ? `${s}s` : `${m}m ${s % 60}s`;
 }
 
-function Dot({ color, size = 8 }) {
+function Dot({ color, size = 8 }: { color: string; size?: number }) {
   return (
     <span style={{ position: "relative", display: "inline-block", width: size, height: size, flexShrink: 0 }}>
       <span style={{ position: "absolute", inset: 0, borderRadius: "50%", background: color, opacity: 0.2, animation: "ping 2s ease-in-out infinite" }} />
@@ -116,7 +126,7 @@ function Dot({ color, size = 8 }) {
 }
 
 // ── Keyboard shortcut toast ──────────────────────────────────────────────────
-function KeyHint({ keys, label }) {
+function KeyHint({ keys, label }: { keys: string[]; label: string }) {
   return (
     <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
       {keys.map(k => (
@@ -136,7 +146,7 @@ function KeyHint({ keys, label }) {
 // Code snippets built from string arrays to avoid literal module-import syntax
 // that can confuse the artifact sandbox scanner.
 const _i = "import";
-const ARCH_SECTIONS = [
+const ARCH_SECTIONS: ArchSection[] = [
   {
     title: "Overview",
     color: "#94a3b8",
@@ -239,7 +249,7 @@ const ARCH_SECTIONS = [
   },
 ];
 
-function ArchModal({ onClose }) {
+function ArchModal({ onClose }: { onClose: () => void }) {
   const sections = ARCH_SECTIONS;
 
   return (
@@ -331,7 +341,7 @@ function ArchModal({ onClose }) {
 
 
 // ── New Session Modal ────────────────────────────────────────────────────────
-const SPAWN_TEMPLATES = {
+const SPAWN_TEMPLATES: Record<Platform, SpawnTemplate> = {
   copilot:  { cmd: "gh copilot suggest", placeholder: "e.g. Refactor the auth module to use OAuth2" },
   claude:   { cmd: "claude",             placeholder: "e.g. Add comprehensive error handling to the payments service" },
   cursor:   { cmd: "cursor .",           placeholder: "e.g. Build a reusable modal component with animations" },
@@ -339,21 +349,27 @@ const SPAWN_TEMPLATES = {
   windsurf: { cmd: "windsurf .",         placeholder: "e.g. Optimize the dashboard for mobile viewports" },
 };
 
-function NewSessionModal({ onClose, onSpawn }) {
+function NewSessionModal({
+  onClose,
+  onSpawn,
+}: {
+  onClose: () => void;
+  onSpawn: (agent: Agent) => void;
+}) {
   const [step, setStep] = useState(1); // 1 = pick tool, 2 = configure
-  const [selectedPlatform, setSelectedPlatform] = useState(null);
+  const [selectedPlatform, setSelectedPlatform] = useState<Platform | null>(null);
   const [sessionName, setSessionName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [cwd, setCwd] = useState("~/projects/");
   const [branch, setBranch] = useState("");
-  const nameRef = useRef(null);
-  const promptRef = useRef(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (step === 2) setTimeout(() => nameRef.current?.focus(), 50);
   }, [step]);
 
-  const handleKey = useCallback((e) => {
+  const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") {
       if (step === 2) setStep(1);
       else onClose();
@@ -368,8 +384,8 @@ function NewSessionModal({ onClose, onSpawn }) {
   const canSubmit = sessionName.trim() && prompt.trim() && cwd.trim();
 
   const handleSpawn = () => {
-    if (!canSubmit) return;
-    const newAgent = {
+    if (!canSubmit || !selectedPlatform) return;
+    const newAgent: Agent = {
       id: Date.now(),
       name: sessionName.trim().toLowerCase().replace(/\s+/g, "-"),
       platform: selectedPlatform,
@@ -464,7 +480,7 @@ function NewSessionModal({ onClose, onSpawn }) {
               {Object.entries(PLATFORM_META).map(([key, meta]) => (
                 <button
                   key={key}
-                  onClick={() => { setSelectedPlatform(key); setStep(2); }}
+                  onClick={() => { setSelectedPlatform(key as Platform); setStep(2); }}
                   style={{
                     background: "#05050c",
                     border: `1px solid #131320`,
@@ -500,7 +516,7 @@ function NewSessionModal({ onClose, onSpawn }) {
                       {meta.label}
                     </div>
                     <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "10px", color: "#334155", letterSpacing: "0.04em" }}>
-                      {SPAWN_TEMPLATES[key].cmd}
+                      {SPAWN_TEMPLATES[key as Platform].cmd}
                     </div>
                   </div>
                   <span style={{ color: "#1e293b", fontSize: "16px" }}>›</span>
@@ -524,7 +540,7 @@ function NewSessionModal({ onClose, onSpawn }) {
                 {pm.label.toUpperCase()}
               </span>
               <span style={{ fontFamily: "'DM Mono', monospace", fontSize: "10px", color: "#334155" }}>
-                {SPAWN_TEMPLATES[selectedPlatform].cmd}
+                {SPAWN_TEMPLATES[selectedPlatform!].cmd}
               </span>
             </div>
 
@@ -566,7 +582,7 @@ function NewSessionModal({ onClose, onSpawn }) {
                   ref={promptRef}
                   value={prompt}
                   onChange={e => setPrompt(e.target.value)}
-                  placeholder={SPAWN_TEMPLATES[selectedPlatform].placeholder}
+                  placeholder={SPAWN_TEMPLATES[selectedPlatform!].placeholder}
                   rows={4}
                   style={{
                     ...inputStyle,
@@ -585,7 +601,7 @@ function NewSessionModal({ onClose, onSpawn }) {
                   <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "9px", color: "#1e293b", letterSpacing: "0.14em", marginBottom: 6 }}>PREVIEW</div>
                   <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "11px", color: "#475569", lineHeight: 1.7 }}>
                     <span style={{ color: "#334155" }}>$ </span>
-                    <span style={{ color: pm.color }}>{SPAWN_TEMPLATES[selectedPlatform].cmd}</span>
+                    <span style={{ color: pm.color }}>{SPAWN_TEMPLATES[selectedPlatform!].cmd}</span>
                     {prompt && <span style={{ color: "#64748b" }}> "{prompt.slice(0, 60)}{prompt.length > 60 ? "…" : ""}"</span>}
                   </div>
                   {cwd && (
@@ -635,7 +651,7 @@ function NewSessionModal({ onClose, onSpawn }) {
   );
 }
 
-const inputStyle = {
+const inputStyle: React.CSSProperties = {
   width: "100%", background: "#040409",
   border: "1px solid #131320", borderRadius: "7px",
   padding: "9px 12px", outline: "none",
@@ -644,7 +660,7 @@ const inputStyle = {
   transition: "border-color 0.12s",
 };
 
-function Field({ label, required, children }) {
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label style={{
@@ -661,9 +677,14 @@ function Field({ label, required, children }) {
 }
 
 // ── Terminal panel ───────────────────────────────────────────────────────────
-function TerminalPanel({ agent, allAgents, onClose, onNavigate }) {
-  const endRef = useRef(null);
-  const inputRef = useRef(null);
+function TerminalPanel({ agent, allAgents, onClose, onNavigate }: {
+  agent: Agent;
+  allAgents: Agent[];
+  onClose: () => void;
+  onNavigate: (agent: Agent) => void;
+}) {
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [inputVal, setInputVal] = useState("");
   const [history, setHistory] = useState(agent.terminalHistory);
   const sm = STATUS_META[agent.status];
@@ -678,7 +699,7 @@ function TerminalPanel({ agent, allAgents, onClose, onNavigate }) {
   useEffect(() => { setHistory(agent.terminalHistory); setInputVal(""); }, [agent.id]);
   useEffect(() => { if (needsAttention) inputRef.current?.focus(); }, [agent.id, needsAttention]);
 
-  const handleKey = useCallback((e) => {
+  const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") { onClose(); return; }
     if (e.key === "Tab") {
       e.preventDefault();
@@ -872,7 +893,7 @@ function TerminalPanel({ agent, allAgents, onClose, onNavigate }) {
               onChange={e => setInputVal(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
-                if (e.key === "Tab") handleKey(e);
+                if (e.key === "Tab") handleKey(e.nativeEvent);
               }}
               placeholder={agent.status === "error" ? "Describe how to fix the error..." : "Reply to the agent..."}
               style={{
@@ -922,7 +943,7 @@ function TerminalPanel({ agent, allAgents, onClose, onNavigate }) {
 }
 
 // ── Card ─────────────────────────────────────────────────────────────────────
-function AgentCard({ agent, onOpenTerminal, tabIndex }) {
+function AgentCard({ agent, onOpenTerminal }: { agent: Agent; onOpenTerminal: (agent: Agent) => void }) {
   const sm = STATUS_META[agent.status];
   const pm = PLATFORM_META[agent.platform];
   const needsAttention = agent.status === "waiting" || agent.status === "error";
@@ -1003,14 +1024,14 @@ function AgentCard({ agent, onOpenTerminal, tabIndex }) {
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 export default function AgentTower() {
-  const [agents, setAgents] = useState(AGENTS);
-  const [terminal, setTerminal] = useState(null);
-  const [filter, setFilter] = useState("all");
+  const [agents, setAgents] = useState<Agent[]>(AGENTS);
+  const [terminal, setTerminal] = useState<Agent | null>(null);
+  const [filter, setFilter] = useState<"all" | AgentStatus>("all");
   const [showArch, setShowArch] = useState(false);
   const [showSpawn, setShowSpawn] = useState(false);
   const [tick, setTick] = useState(0);
 
-  const handleSpawn = (newAgent) => {
+  const handleSpawn = (newAgent: Agent) => {
     setAgents(prev => [newAgent, ...prev]);
   };
 
@@ -1025,7 +1046,7 @@ export default function AgentTower() {
 
   // Global shortcut: press T to open terminal on first attention agent
   useEffect(() => {
-    const handler = (e) => {
+    const handler = (e: KeyboardEvent) => {
       if (terminal || showArch || showSpawn) return;
       if (e.key === "?" || e.key === "/") { setShowArch(true); return; }
       if (e.key === "n" || e.key === "N") { setShowSpawn(true); return; }
@@ -1052,7 +1073,7 @@ export default function AgentTower() {
 
   const attentionCount = counts.waiting + counts.error;
 
-  const FILTERS = [
+  const FILTERS: { key: "all" | AgentStatus; label: string }[] = [
     { key: "all", label: "ALL" },
     { key: "waiting", label: "NEEDS YOU" },
     { key: "error", label: "ERROR" },
