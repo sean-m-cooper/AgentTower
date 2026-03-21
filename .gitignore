@@ -26,6 +26,9 @@ Thumbs.db
 # Superpowers brainstorm artifacts
 .superpowers/
 
+# Worktrees
+.worktrees/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
