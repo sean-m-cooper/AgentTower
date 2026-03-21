@@ -38,6 +38,9 @@ export const COLORS = {
   errorText:    "#f87171",
   errorBorder:  "#991b1b",
   warnText:     "#f59e0b",
+  bgButton:     "#0d0d18",
+  borderButton: "#1a1a28",
+  overlayBg:    "rgba(3,3,10,0.9)",
   // Update banner
   updateBg:     "#1e3a1e",
   updateBorder: "#14532d",

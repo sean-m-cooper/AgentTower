@@ -5,7 +5,7 @@ import Dot from './Dot.jsx'
 
 export default function AgentCard({ session, onOpen, onReply }) {
   const [reply, setReply] = useState('')
-  const platform = PLATFORM_META[session.platform] ?? { label: session.platform, color: '#64748b', icon: '○' }
+  const platform = PLATFORM_META[session.platform] ?? { label: session.platform, color: COLORS.textMuted, icon: '○' }
   const statusMeta = STATUS_META[session.status] ?? STATUS_META.running
   const lastLine = session.log[session.log.length - 1]
   const elapsed = Math.floor((Date.now() - session.startedAt) / 1000)
@@ -76,8 +76,8 @@ export default function AgentCard({ session, onOpen, onReply }) {
           <button
             onClick={e => { e.stopPropagation(); onOpen(session.id) }}
             style={{
-              background: showReply ? `${statusMeta.border}18` : '#0d0d18',
-              border: `1px solid ${showReply ? statusMeta.border : '#1a1a28'}`,
+              background: showReply ? `${statusMeta.border}18` : COLORS.bgButton,
+              border: `1px solid ${showReply ? statusMeta.border : COLORS.borderButton}`,
               borderRadius: 7, padding: '7px 14px',
               color: showReply ? statusMeta.text : COLORS.textDimmer,
               fontFamily: FONTS.mono, fontSize: 11, fontWeight: 700,

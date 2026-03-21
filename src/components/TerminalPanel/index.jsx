@@ -6,7 +6,7 @@ import { COLORS, FONTS, STATUS_META, PLATFORM_META } from '../../theme.js'
 
 export default function TerminalPanel({ session, onClose, onSend }) {
   const [view, setView] = useState('log') // 'log' | 'term' — xterm added in Task 12
-  const platform = PLATFORM_META[session.platform] ?? { label: session.platform, color: '#64748b', icon: '○' }
+  const platform = PLATFORM_META[session.platform] ?? { label: session.platform, color: COLORS.textMuted, icon: '○' }
   const showInput = session.status === 'waiting' || session.status === 'error'
 
   return (

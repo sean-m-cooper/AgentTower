@@ -10,7 +10,7 @@ export default function Header({ attentionCount, onNewSession }) {
           ◈ AGENT TOWER
         </span>
         {attentionCount > 0 && (
-          <span style={{ background: '#f59e0b', color: '#0a0a14', borderRadius: 4, padding: '1px 7px', fontFamily: FONTS.mono, fontSize: 10, fontWeight: 700 }}>
+          <span style={{ background: COLORS.warnText, color: COLORS.bgHeader, borderRadius: 4, padding: '1px 7px', fontFamily: FONTS.mono, fontSize: 10, fontWeight: 700 }}>
             {attentionCount} NEED{attentionCount > 1 ? 'S' : ''} YOU
           </span>
         )}
