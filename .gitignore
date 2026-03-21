@@ -23,6 +23,9 @@ Thumbs.db
 .env.local
 .env.*.local
 
+# Superpowers brainstorm artifacts
+.superpowers/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
