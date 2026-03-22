@@ -1,13 +1,25 @@
 // src/components/TerminalPanel/index.jsx
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import XTermView from './XTermView.jsx'
 import LogView from './LogView.jsx'
 import InputBar from './InputBar.jsx'
 import { COLORS, FONTS, STATUS_META, PLATFORM_META } from '../../theme.js'
 
 export default function TerminalPanel({ session, onClose, onSend }) {
-  const [view, setView] = useState('log') // 'log' | 'term' — xterm added in Task 12
+  const [view, setView] = useState('term')
+  const xtermRef = useRef(null)
+  const prevBufLen = useRef(session.rawBuffer?.length ?? 0)
   const platform = PLATFORM_META[session.platform] ?? { label: session.platform, color: COLORS.textMuted, icon: '○' }
   const showInput = session.status === 'waiting' || session.status === 'error'
+
+  useEffect(() => {
+    const buf = session.rawBuffer ?? []
+    if (xtermRef.current && buf.length > prevBufLen.current) {
+      const newChunks = buf.slice(prevBufLen.current)
+      newChunks.forEach(chunk => xtermRef.current.__xtermWrite?.(chunk))
+    }
+    prevBufLen.current = buf.length
+  }, [session.rawBuffer])
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: COLORS.bg, zIndex: 200, display: 'flex', flexDirection: 'column' }}>
@@ -31,7 +43,10 @@ export default function TerminalPanel({ session, onClose, onSend }) {
         </div>
       </div>
       {/* Output area */}
-      <LogView log={session.log} />
+      {view === 'term'
+        ? <XTermView ref={xtermRef} sessionId={session.id} initialBuffer={session.rawBuffer ?? []} onInput={onSend} />
+        : <LogView log={session.log} />
+      }
       {/* Input */}
       {showInput && <InputBar sessionId={session.id} onSend={onSend} />}
     </div>

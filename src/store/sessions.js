@@ -12,7 +12,7 @@ export const useSessionStore = create((set, get) => ({
   upsertSession: (session) => set(state => ({
     sessions: state.sessions.some(s => s.id === session.id)
       ? state.sessions.map(s => s.id === session.id ? { ...s, ...session } : s)
-      : [...state.sessions, { log: [], startedAt: Date.now(), ...session }],
+      : [...state.sessions, { log: [], rawBuffer: [], startedAt: Date.now(), ...session }],
   })),
 
   appendOutput: (id, entry) => set(state => ({
@@ -26,7 +26,7 @@ export const useSessionStore = create((set, get) => ({
   appendRaw: (id, chunk) => set(state => ({
     sessions: state.sessions.map(s => {
       if (s.id !== id) return s
-      const raw = (s.rawBuffer ?? '') + chunk
+      const raw = [...(s.rawBuffer ?? []), chunk]
       return { ...s, rawBuffer: raw }
     }),
   })),
