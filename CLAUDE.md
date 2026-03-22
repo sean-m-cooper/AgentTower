@@ -47,3 +47,7 @@ npm run dist         # Package installers
 | `dialog:selectFolder` | renderer → main | — |
 | `prereqs:check` | renderer → main | — |
 | `update:status` | main → renderer | `{ status, version? }` |
+| `shell:openExternal` | renderer → main | `url` |
+| `update:install` | renderer → main | — |
+| `tray:newSession` | main → renderer | — |
+| `notification:focusSession` | main → renderer | `id` |

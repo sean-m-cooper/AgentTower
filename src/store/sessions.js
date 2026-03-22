@@ -27,7 +27,7 @@ export const useSessionStore = create((set, get) => ({
     sessions: state.sessions.map(s => {
       if (s.id !== id) return s
       const raw = [...(s.rawBuffer ?? []), chunk]
-      return { ...s, rawBuffer: raw }
+      return { ...s, rawBuffer: raw.length > 5000 ? raw.slice(-5000) : raw }
     }),
   })),
 
