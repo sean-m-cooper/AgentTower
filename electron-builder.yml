@@ -1,0 +1,46 @@
+# electron-builder.yml
+appId: com.agenttower.app
+productName: Agent Tower
+copyright: Copyright © 2026
+
+directories:
+  output: dist/installers
+  buildResources: assets
+
+files:
+  - dist/renderer/**
+  - electron/**
+  - package.json
+
+extraResources:
+  - from: assets/
+    to: assets/
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: assets/icon.ico
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: assets/icon.icns
+  category: public.app-category.developer-tools
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  icon: assets/icon.png
+  category: Development
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+
+publish:
+  provider: github
+  owner: sean-m-cooper
+  repo: AgentTower
