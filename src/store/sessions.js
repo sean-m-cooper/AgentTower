@@ -49,4 +49,21 @@ export const useSessionStore = create((set, get) => ({
 
   attentionCount: () =>
     get().sessions.filter(s => s.status === 'waiting' || s.status === 'error').length,
+
+  initIpcListeners: () => {
+    if (!window.agentTower) return
+    window.agentTower.onSessionUpdate((data) => {
+      const { id, type, chunk, status, name, tool, cwd, task, startedAt } = data
+      if (type === 'created') {
+        get().upsertSession({ id, name: name ?? `${tool}-${id.slice(0,6)}`, platform: tool, status: 'running', task: task ?? '', startedAt })
+      }
+      if (type === 'output') {
+        get().appendOutput(id, { type: 'out', text: chunk })
+        get().appendRaw(id, chunk)
+      }
+      if (type === 'status') {
+        get().upsertSession({ id, status })
+      }
+    })
+  },
 }))

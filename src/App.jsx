@@ -16,6 +16,9 @@ const MOCK_SESSIONS = [
 export default function App() {
   const { sessions, activeId, filter, filteredSessions, attentionCount, setActiveId, setFilter, upsertSession } = useSessionStore()
   const [showWizard, setShowWizard] = useState(false)
+  const [prereqs, setPrereqs] = useState(null)
+  const [showPrereqs, setShowPrereqs] = useState(false)
+  const [pendingUpdate, setPendingUpdate] = useState(null)
 
   // Seed mock data in browser dev mode
   useEffect(() => {
@@ -39,6 +42,29 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [filteredSessions])
+
+  // Check prerequisites on startup (Electron only)
+  useEffect(() => {
+    if (!window.agentTower) return
+    window.agentTower.checkPrereqs().then(result => {
+      setPrereqs(result)
+      if (Object.values(result).some(ok => !ok)) setShowPrereqs(true)
+    })
+  }, [])
+
+  // Listen for tray/notification events
+  useEffect(() => {
+    if (!window.agentTower) return
+    window.agentTower.onTrayNewSession?.(() => setShowWizard(true))
+    window.agentTower.onFocusSession?.((id) => setActiveId(id))
+  }, [])
+
+  // Listen for auto-update events
+  useEffect(() => {
+    window.agentTower?.onUpdateStatus?.(({ status, version }) => {
+      if (status === 'ready') setPendingUpdate(version)
+    })
+  }, [])
 
   function handleSpawn(opts) {
     window.agentTower?.spawnSession(opts)

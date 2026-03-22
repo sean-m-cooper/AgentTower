@@ -2,6 +2,9 @@
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
 const isDev = require('electron-is-dev')
+const { registerHandlers } = require('./ipcHandlers.js')
+const { createTray } = require('./trayManager.js')
+const { setupUpdater } = require('./updater.js')
 
 let mainWindow
 
@@ -20,6 +23,9 @@ function createWindow() {
     },
   })
 
+  registerHandlers(mainWindow)
+  createTray(mainWindow)
+
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173')
     mainWindow.webContents.openDevTools()
@@ -28,12 +34,18 @@ function createWindow() {
   }
 
   mainWindow.on('close', (e) => {
-    // Intentionally empty in this chunk — tray hide-to-tray logic is added in Task 14 (Chunk 5)
+    if (!app.isQuitting) {
+      e.preventDefault()
+      mainWindow.hide()
+    }
   })
 }
 
+app.on('before-quit', () => { app.isQuitting = true })
+
 app.whenReady().then(() => {
   createWindow()
+  setupUpdater()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
@@ -42,11 +54,3 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
-
-// Temporary placeholder IPC handlers — ALL of these are replaced in Task 11.
-// Do NOT add permanent handlers here; they belong in electron/ipcHandlers.js.
-ipcMain.handle('dialog:selectFolder', async () => null)
-ipcMain.handle('session:spawn',  async (_, opts) => { console.log('spawn:', opts); return null })
-ipcMain.handle('session:kill',   async (_, { id }) => { console.log('kill:', id) })
-ipcMain.handle('session:input',  async (_, { id, text }) => { console.log('input:', id, text) })
-ipcMain.handle('prereqs:check',  async () => ({ claude: false, gh: false, opencode: false }))

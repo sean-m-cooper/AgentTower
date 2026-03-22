@@ -20,5 +20,9 @@ contextBridge.exposeInMainWorld('agentTower', {
   onUpdateStatus: (cb) => {
     ipcRenderer.on('update:status', (_, data) => cb(data))
   },
+  onTrayNewSession:  (cb) => ipcRenderer.on('tray:newSession', cb),
+  onFocusSession:    (cb) => ipcRenderer.on('notification:focusSession', (_, id) => cb(id)),
+  openExternal:      (url) => ipcRenderer.invoke('shell:openExternal', url),
+  restartForUpdate:  () => ipcRenderer.invoke('update:install'),
   removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
 })
