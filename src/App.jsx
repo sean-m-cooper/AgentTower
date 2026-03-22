@@ -6,6 +6,8 @@ import AgentGrid from './components/AgentGrid.jsx'
 import TerminalPanel from './components/TerminalPanel/index.jsx'
 import NewSessionWizard from './components/NewSessionWizard/index.jsx'
 import { COLORS } from './theme.js'
+import PrereqScreen from './components/PrereqScreen.jsx'
+import UpdateBanner from './components/UpdateBanner.jsx'
 
 // Seed mock sessions in browser-only mode (no Electron)
 const MOCK_SESSIONS = [
@@ -78,7 +80,9 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', background: COLORS.bg, display: 'flex', flexDirection: 'column' }}>
+      {showPrereqs && prereqs && <PrereqScreen prereqs={prereqs} onDismiss={() => setShowPrereqs(false)} />}
       <Header attentionCount={attentionCount()} onNewSession={() => setShowWizard(true)} />
+      {pendingUpdate && <UpdateBanner version={pendingUpdate} onRestart={() => window.agentTower?.restartForUpdate?.()} />}
       <AgentGrid sessions={filteredSessions()} filter={filter} onFilterChange={setFilter} onOpenSession={setActiveId} onReplyToSession={handleSendInput} />
       {activeSession && <TerminalPanel session={activeSession} onClose={() => setActiveId(null)} onSend={handleSendInput} />}
       {showWizard && <NewSessionWizard onSpawn={handleSpawn} onClose={() => setShowWizard(false)} />}
